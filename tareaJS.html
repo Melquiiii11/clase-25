@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lista de Tareas Reestructurada</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      padding: 20px;
+    }
+    #container {
+      background: #fff;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    input[type="text"] {
+      width: 70%;
+      padding: 10px;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 15px;
+      font-size: 16px;
+      margin-left: 10px;
+      cursor: pointer;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      padding: 10px;
+      margin: 10px 0;
+      background: #e0e0e0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 5px;
+    }
+    .done {
+      text-decoration: line-through;
+      color: gray;
+    }
+  </style>
+</head>
+<body>
+  <div id="container">
+    <h2>📋 Mis Tareas</h2>
+    <input type="text" id="newTask" placeholder="Escribe una tarea...">
+    <button id="addBtn">Agregar</button>
+    <ul id="tasks"></ul>
+  </div>
+
+<script>
+  const taskList = document.getElementById("tasks");
+  const inputTask = document.getElementById("newTask");
+  const addButton = document.getElementById("addBtn");
+
+  // Cargar tareas al inicio
+  document.addEventListener("DOMContentLoaded", initTasks);
+
+  addButton.addEventListener("click", () => addNewTask(inputTask.value));
+
+  function initTasks() {
+    const savedTasks = JSON.parse(localStorage.getItem("taskData")) || [];
+    savedTasks.forEach(task => createTaskItem(task.title, task.done));
+  }
+
+  function saveTaskData() {
+    const allTasks = [];
+    taskList.querySelectorAll("li").forEach(item => {
+      allTasks.push({
+        title: item.querySelector("span").textContent,
+        done: item.querySelector("span").classList.contains("done")
+      });
+    });
+    localStorage.setItem("taskData", JSON.stringify(allTasks));
+  }
+
+  function addNewTask(text) {
+    const taskText = text.trim();
+    if (taskText) {
+      createTaskItem(taskText);
+      inputTask.value = "";
+      saveTaskData();
+    }
+  }
+
+  function createTaskItem(text, done = false) {
+    const li = document.createElement("li");
+
+    const span = document.createElement("span");
+    span.textContent = text;
+    if (done) span.classList.add("done");
+
+    span.addEventListener("click", () => {
+      span.classList.toggle("done");
+      saveTaskData();
+    });
+
+    const removeBtn = document.createElement("button");
+    removeBtn.textContent = "Borrar";
+    removeBtn.addEventListener("click", () => {
+      li.remove();
+      saveTaskData();
+    });
+
+    li.append(span, removeBtn);
+    taskList.appendChild(li);
+  }
+</script>
+</body>
+</html>

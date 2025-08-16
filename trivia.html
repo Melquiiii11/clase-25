@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trivia JS Reestructurada</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background-color: #f9f9f9;
+    }
+    #quizBox {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2, p {
+      text-align: center;
+    }
+    .questionText {
+      font-weight: bold;
+    }
+    .options button {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      padding: 10px;
+      background-color: #e0e0e0;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .options button:hover {
+      background-color: #ccc;
+    }
+    .finalScore {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div id="quizBox">
+    <h2>🧠 Trivia JS</h2>
+    <div id="questionArea">
+      <p class="questionText" id="qText"></p>
+      <div class="options" id="optContainer"></div>
+    </div>
+    <p class="finalScore" id="scoreDisplay"></p>
+  </div>
+
+<script>
+  const quizData = [
+    {
+      question: "¿Qué método convierte JSON a objeto?",
+      options: ["stringify()", "parse()", "toObject()", "JSON.stringify"],
+      answer: 1
+    },
+    {
+      question: "¿Cuál es el símbolo del operador de igualdad estricta?",
+      options: ["==", "=", "===", "!=="],
+      answer: 2
+    },
+    {
+      question: "¿Qué tipo de variable permite reasignación con let?",
+      options: ["const", "var", "let", "int"],
+      answer: 2
+    }
+  ];
+
+  let qIndex = 0;
+  let totalScore = 0;
+
+  const qElement = document.getElementById("qText");
+  const optionsElement = document.getElementById("optContainer");
+  const scoreElement = document.getElementById("scoreDisplay");
+
+  function startQuiz() {
+    showQuestion();
+  }
+
+  function showQuestion() {
+    const currentQ = quizData[qIndex];
+    qElement.textContent = currentQ.question;
+    optionsElement.innerHTML = "";
+
+    currentQ.options.forEach((opt, i) => {
+      const optionBtn = document.createElement("button");
+      optionBtn.textContent = opt;
+      optionBtn.addEventListener("click", () => handleAnswer(i));
+      optionsElement.appendChild(optionBtn);
+    });
+  }
+
+  function handleAnswer(selectedIndex) {
+    if (selectedIndex === quizData[qIndex].answer) totalScore++;
+    qIndex++;
+    qIndex < quizData.length ? showQuestion() : endQuiz();
+  }
+
+  function endQuiz() {
+    qElement.textContent = "¡Trivia Terminada!";
+    optionsElement.innerHTML = "";
+    scoreElement.te
+
+  }
+ 

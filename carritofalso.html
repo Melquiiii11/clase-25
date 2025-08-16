@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrito Virtual Mejorado</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f3f3f3;
+      padding: 20px;
+    }
+    .store {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .product {
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      width: 200px;
+    }
+    .product button {
+      margin-top: 10px;
+      padding: 8px 10px;
+      width: 100%;
+      cursor: pointer;
+    }
+    #cart {
+      margin-top: 30px;
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      max-width: 400px;
+    }
+    #cart ul {
+      list-style-type: none;
+      padding: 0;
+    }
+    #cart ul li {
+      margin: 8px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .total {
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    .removeBtn {
+      background: red;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      padding: 2px 5px;
+    }
+  </style>
+</head>
+<body>
+  <h2>🛍️ Tienda Virtual Mejorada</h2>
+  <div class="store" id="storeContainer"></div>
+
+  <div id="cart">
+    <h3>🛒 Carrito:</h3>
+    <ul id="cartList"></ul>
+    <p class="total" id="cartTotal">Total: $0</p>
+  </div>
+
+<script>
+  const storeProducts = [
+    { name: "Zapatos Nike", price: 50 },
+    { name: "Camiseta JS", price: 30 },
+    { name: "Gorra React", price: 25 },
+    { name: "Sudadera HTML", price: 40 },
+    { name: "Pantalones CSS", price: 35 },
+    { name: "Mochila Node", price: 45 },
+    { name: "Reloj GitHub", price: 60 }
+  ];
+
+  let shoppingCart = JSON.parse(localStorage.getItem("myCart")) || [];
+
+  const storeDiv = document.getElementById("storeContainer");
+  const cartList = document.getElementById("cartList");
+  const totalDisplay = document.getElementById("cartTotal");
+
+  function initStore() {
+    storeProducts.forEach((prod, idx) => {
+      const div = document.createElement("div");
+      div.className = "product";
+      div.innerHTML = `<h4>${prod.name}</h4><p>Precio: $${prod.price}</p>`;
+
+      const addBtn = document.createElement("button");
+      addBtn.textContent = "Agregar al carrito";
+      addBtn.addEventListener("click", () => addProduct(idx));
+
+      div.appendChild(addBtn);
+      storeDiv.appendChild(div);
+    });
+  }
+
+  function addProduct(index) {
+    const prod = storeProducts[index];
+    const found = shoppingCart.find(item => item.name === prod.name);
+
+    if (found) {
+      found.quantity++;
+    } else {
+      shoppingCart.push({ ...prod, quantity: 1 });
+    }
+
+    saveAndRenderCart();
+  }
+
+  function removeProduct(name) {
+    shoppingCart = shoppingCart.filter(item => item.name !== name);
+    saveAndRenderCart();
+  }
+
+  function saveAndRenderCart() {
+    localStorage.setItem("myCart", JSON.stringify(shoppingCart));
+    renderCart();
+  }
+
+  function renderCart() {
+    cartList.innerHTML = "";
+    let total = 0;
+
+    shoppingCart.forEach(item => {
+      const li = document.createElement("li");
+      li.innerHTML = `${item.name} x${item.quantity} = $${item.price * item.quantity}`;
+
+      const removeBtn = document.createElement("button");
+      removeBtn.textContent = "X";
+      removeBtn.className = "removeBtn";
+      removeBtn.addEventListener("click", () => removeProduct(item.name));
+
+      li.appendChild(removeBtn);
+      cartList.appendChild(li);
+
+      total += item.price * item.quantity;
+    });
+
+    // Aplicar descuento del 10% si total > 100
+    if (total > 100) total *= 0.9;
+
+    totalDisplay.textContent = `Total: $${total.toFixed(2)}`;
+  }
+
+  initStore();
+  renderCart();
+</script>
+</body>
+</html>
